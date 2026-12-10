@@ -194,6 +194,29 @@ input:focus{border-color:var(--cyan);}
 .walk-m{color:var(--blue);}
 .walk-f{color:var(--orange);}
 
+/* ── RAVEN ── */
+.rv-note{font-size:12px;color:var(--text3);margin:-2px 0 12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+.ev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.ev-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:1.5px;color:var(--text);text-transform:uppercase;}
+.ev-sub{font-size:12px;color:var(--text3);margin-top:1px;}
+.ev-std{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--cyan);text-align:right;white-space:nowrap;}
+.ev-result{display:none;align-items:center;gap:10px;margin-top:10px;}
+.ev-result.show{display:flex;}
+.ev-badge{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:2px;padding:4px 10px;border-radius:6px;flex-shrink:0;}
+.ev-badge.go{background:rgba(16,185,129,.15);color:var(--green);border:1px solid rgba(16,185,129,.4);}
+.ev-badge.nogo{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.4);}
+.ev-badge.warn{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.4);}
+.ev-msg{font-size:13px;color:var(--text2);}
+.rv-clear{
+  width:100%;margin-top:10px;padding:12px;border:1px solid var(--border2);border-radius:12px;
+  background:transparent;color:var(--text3);font-family:'Barlow Condensed',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;
+}
+.rv-clear:active{transform:scale(0.98);}
+#rv-results{display:none;margin-top:20px;}
+.rv-overall-text{font-family:'Barlow Condensed',sans-serif;font-size:72px;font-weight:800;line-height:1;}
+.rv-overall-sub{font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:3px;margin-top:6px;color:var(--text2);}
+
 /* ── INSTALL BANNER ── */
 #install-banner{
   display:none;position:fixed;bottom:calc(var(--safe-bottom) + 64px);left:16px;right:16px;
@@ -232,6 +255,9 @@ input:focus{border-color:var(--cyan);}
   </div>
   <div class="tab" id="tab-charts" onclick="switchTab('charts')">
     <span class="tab-icon">📋</span>Charts
+  </div>
+  <div class="tab" id="tab-raven" onclick="switchTab('raven')">
+    <span class="tab-icon">🛡️</span>Raven
   </div>
 </div>
 
@@ -543,6 +569,78 @@ input:focus{border-color:var(--cyan);}
 </div>
 </div><!-- /page-charts -->
 
+<!-- RAVEN PAGE -->
+<div class="page" id="page-raven">
+<div class="calc-wrap">
+
+  <div class="section-header">
+    <span class="section-header-label" style="color:var(--cyan)">Raven Assessment</span>
+    <span class="section-header-pts">GO / NO-GO</span>
+  </div>
+  <div class="rv-note">Same standards for all ages and genders. All 5 events must be GO.</div>
+
+  <div class="card" id="rvc-pullups">
+    <div class="ev-head">
+      <div><div class="ev-name">Pull-Ups</div><div class="ev-sub">2-minute event</div></div>
+      <div class="ev-std">6 or more reps</div>
+    </div>
+    <input type="text" id="rv-pullups" placeholder="Repetitions" oninput="ravenLive()"/>
+    <div class="ev-result" id="rvr-pullups"></div>
+  </div>
+
+  <div class="card" id="rvc-trap">
+    <div class="ev-head">
+      <div><div class="ev-name">Trap-Bar Deadlift</div><div class="ev-sub">3-repetition maximum</div></div>
+      <div class="ev-std">200 lb for 3 reps</div>
+    </div>
+    <div class="grid2">
+      <input type="text" id="rv-trap-lb" placeholder="Load (lb)" oninput="ravenLive()"/>
+      <input type="text" id="rv-trap-reps" placeholder="Valid reps" oninput="ravenLive()"/>
+    </div>
+    <div class="ev-result" id="rvr-trap"></div>
+  </div>
+
+  <div class="card" id="rvc-hrpu">
+    <div class="ev-head">
+      <div><div class="ev-name">Hand-Release Push-Ups</div><div class="ev-sub">2-minute event</div></div>
+      <div class="ev-std">37 or more reps</div>
+    </div>
+    <input type="text" id="rv-hrpu" placeholder="Repetitions" oninput="ravenLive()"/>
+    <div class="ev-result" id="rvr-hrpu"></div>
+  </div>
+
+  <div class="card" id="rvc-gruseter">
+    <div class="ev-head">
+      <div><div class="ev-name">Gruseter</div><div class="ev-sub">20-lb vest / 30-lb sandbag</div></div>
+      <div class="ev-std">5:15 or less</div>
+    </div>
+    <input type="text" id="rv-gruseter" placeholder="Time (m:ss e.g. 5:10)" oninput="ravenLive()"/>
+    <div class="ev-result" id="rvr-gruseter"></div>
+  </div>
+
+  <div class="card" id="rvc-run">
+    <div class="ev-head">
+      <div><div class="ev-name">2-Mile Run</div><div class="ev-sub">Record elapsed time</div></div>
+      <div class="ev-std">17:11 or less</div>
+    </div>
+    <input type="text" id="rv-run" placeholder="Time (m:ss e.g. 16:45)" oninput="ravenLive()"/>
+    <div class="ev-result" id="rvr-run"></div>
+  </div>
+
+  <button class="calc-btn" onclick="checkRaven()">Check Results</button>
+  <button class="rv-clear" onclick="clearRaven()">Clear</button>
+
+  <div id="rv-results">
+    <div class="score-hero" id="rv-overall-box">
+      <div class="score-hero-label">Overall Outcome</div>
+      <div class="rv-overall-text" id="rv-overall-text">-</div>
+      <div class="rv-overall-sub" id="rv-overall-sub"></div>
+    </div>
+  </div>
+
+</div><!-- /calc-wrap -->
+</div><!-- /page-raven -->
+
 <!-- Install Banner -->
 <div id="install-banner">
   <div>
@@ -753,6 +851,103 @@ function renderChartTable(id,b){
       <tr><th class="sticky-left">PTS</th><th>♂ Male</th><th>♀ Female</th></tr>
     </thead>
     <tbody>${rows}</tbody>`;
+}
+
+// ── RAVEN ASSESSMENT ──────────────────────────────────────────────────────────
+// Standards from the Raven assessment form. Edit values here if they change.
+const RAVEN={
+  pullups:{min:6},
+  trap:{lb:200,reps:3},
+  hrpu:{min:37},
+  gruseter:{maxSecs:315},   // 5:15
+  run:{maxSecs:1031}        // 17:11
+};
+let ravenChecked=false;
+
+function rvCount(s){
+  s=(s||'').trim();
+  if(!s)return null;
+  if(!/^\d+(\.\d+)?$/.test(s))return NaN;
+  return parseFloat(s);
+}
+function rvTime(s){
+  s=(s||'').trim();
+  if(!s)return null;
+  let m,sec;
+  if(s.indexOf(':')>-1){
+    const p=s.split(':');
+    if(p.length!==2||!/^\d+$/.test(p[0])||!/^\d+$/.test(p[1]))return NaN;
+    m=parseInt(p[0],10);sec=parseInt(p[1],10);
+  }else if(/^\d{3,4}$/.test(s)){
+    m=parseInt(s.slice(0,-2),10);sec=parseInt(s.slice(-2),10);
+  }else return NaN;
+  if(sec>59)return NaN;
+  return m*60+sec;
+}
+function rvShow(id,state,msg){
+  const el=document.getElementById('rvr-'+id);
+  if(state==='empty'){el.className='ev-result';el.innerHTML='';return;}
+  const label=state==='go'?'GO':state==='nogo'?'NO-GO':'CHECK';
+  const cls=state==='go'?'go':state==='nogo'?'nogo':'warn';
+  el.className='ev-result show';
+  el.innerHTML='<span class="ev-badge '+cls+'">'+label+'</span><span class="ev-msg">'+msg+'</span>';
+}
+function rvEvalCount(id,inputId,min,unit){
+  const v=rvCount(document.getElementById(inputId).value);
+  if(v===null){rvShow(id,'empty');return 'empty';}
+  if(isNaN(v)){rvShow(id,'bad','Enter a number');return 'bad';}
+  if(v>=min){rvShow(id,'go',v+' '+unit+' (need '+min+'+)');return 'go';}
+  rvShow(id,'nogo',v+' '+unit+', '+(min-v)+' short of '+min);return 'nogo';
+}
+function rvEvalTime(id,inputId,maxSecs){
+  const v=rvTime(document.getElementById(inputId).value);
+  if(v===null){rvShow(id,'empty');return 'empty';}
+  if(isNaN(v)){rvShow(id,'bad','Enter time as m:ss');return 'bad';}
+  if(v<=maxSecs){rvShow(id,'go',fmtSecs(v)+' (limit '+fmtSecs(maxSecs)+')');return 'go';}
+  rvShow(id,'nogo',fmtSecs(v)+', '+fmtSecs(v-maxSecs)+' over '+fmtSecs(maxSecs));return 'nogo';
+}
+function rvEvalTrap(){
+  const lb=rvCount(document.getElementById('rv-trap-lb').value);
+  const reps=rvCount(document.getElementById('rv-trap-reps').value);
+  if(lb===null&&reps===null){rvShow('trap','empty');return 'empty';}
+  if(lb===null||reps===null){rvShow('trap','bad','Enter both load and valid reps');return 'bad';}
+  if(isNaN(lb)||isNaN(reps)){rvShow('trap','bad','Enter numbers only');return 'bad';}
+  const need=RAVEN.trap;
+  if(lb>=need.lb&&reps>=need.reps){rvShow('trap','go',lb+' lb x '+reps+' reps');return 'go';}
+  const why=[];
+  if(lb<need.lb)why.push((need.lb-lb)+' lb under '+need.lb);
+  if(reps<need.reps)why.push('under '+need.reps+' valid reps');
+  rvShow('trap','nogo',lb+' lb x '+reps+', '+why.join(', '));return 'nogo';
+}
+function checkRaven(){
+  ravenChecked=true;
+  const res=[
+    rvEvalCount('pullups','rv-pullups',RAVEN.pullups.min,'reps'),
+    rvEvalTrap(),
+    rvEvalCount('hrpu','rv-hrpu',RAVEN.hrpu.min,'reps'),
+    rvEvalTime('gruseter','rv-gruseter',RAVEN.gruseter.maxSecs),
+    rvEvalTime('run','rv-run',RAVEN.run.maxSecs)
+  ];
+  const go=res.filter(r=>r==='go').length;
+  const nogo=res.filter(r=>r==='nogo').length;
+  const box=document.getElementById('rv-overall-box');
+  const txt=document.getElementById('rv-overall-text');
+  const sub=document.getElementById('rv-overall-sub');
+  let color,text,subtext;
+  if(nogo>0){color='var(--red)';text='NO-GO';subtext=nogo+' event'+(nogo>1?'s':'')+' not met';}
+  else if(go===5){color='var(--green)';text='GO';subtext='ALL 5 EVENTS MET';}
+  else{color='var(--amber)';text='INCOMPLETE';subtext=go+' OF 5 EVENTS GO';}
+  document.getElementById('rv-results').style.display='block';
+  box.style.borderColor=color;
+  txt.style.color=color;txt.textContent=text;
+  sub.textContent=subtext.toUpperCase();
+}
+function ravenLive(){if(ravenChecked)checkRaven();}
+function clearRaven(){
+  ['rv-pullups','rv-trap-lb','rv-trap-reps','rv-hrpu','rv-gruseter','rv-run'].forEach(id=>document.getElementById(id).value='');
+  ['pullups','trap','hrpu','gruseter','run'].forEach(id=>rvShow(id,'empty'));
+  document.getElementById('rv-results').style.display='none';
+  ravenChecked=false;
 }
 
 // ── PWA INSTALL ───────────────────────────────────────────────────────────────
