@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="PFRA"/>
+<meta name="theme-color" content="#0a0f1e"/>
+<link rel="manifest" href="manifest.json"/>
+<title>PFRA Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080c18;
+  --bg2: #0d1425;
+  --bg3: #111827;
+  --border: #1a2540;
+  --border2: #243050;
+  --text: #e8edf5;
+  --text2: #8896b3;
+  --text3: #4a5878;
+  --blue: #3b82f6;
+  --cyan: #06b6d4;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --orange: #f97316;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:'Barlow',sans-serif;color:var(--text);display:flex;flex-direction:column;}
+
+/* ── TOP BAR ── */
+.topbar{
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:calc(var(--safe-top) + 12px) 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+  position:relative;z-index:10;
+}
+.topbar-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:3px;color:var(--text);text-transform:uppercase;}
+.topbar-sub{font-size:10px;letter-spacing:2px;color:var(--text3);margin-top:1px;}
+.topbar-badge{background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:6px;padding:4px 8px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;}
+
+/* ── TAB NAV ── */
+.tabnav{
+  display:flex;background:var(--bg2);border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.tab{
+  flex:1;padding:10px 4px;text-align:center;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+  border-bottom:2px solid transparent;transition:all .2s;user-select:none;
+}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.tab-icon{font-size:16px;display:block;margin-bottom:2px;}
+
+/* ── SCROLL CONTAINER ── */
+.page{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--safe-bottom) + 16px);}
+.page.active{display:block;}
+
+/* ── CALCULATOR PAGE ── */
+.calc-wrap{padding:16px;max-width:520px;margin:0 auto;}
+
+.section-header{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;}
+.section-header-label{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.section-header-pts{font-size:11px;color:var(--text3);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.card + .card{margin-top:10px;}
+.card-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:8px;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+input[type=number],input[type=text]{
+  width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:8px;
+  padding:12px 14px;color:var(--text);font-size:17px;font-family:'Barlow',sans-serif;
+  outline:none;-webkit-appearance:none;appearance:none;
+}
+input:focus{border-color:var(--cyan);}
+.input-note{font-size:11px;color:var(--text3);margin-top:5px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;}
+
+.tog-row{display:flex;gap:6px;margin-bottom:10px;}
+.tog{
+  flex:1;padding:10px 6px;border:1px solid var(--border2);border-radius:8px;
+  cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;
+  letter-spacing:1px;background:var(--bg);color:var(--text3);transition:all .15s;
+  text-align:center;user-select:none;
+}
+.tog:active{transform:scale(0.97);}
+.tog.on-blue{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(59,130,246,.3);}
+.tog.on-purple{background:linear-gradient(135deg,#7c3aed,var(--purple));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(139,92,246,.3);}
+.tog.on-orange{background:linear-gradient(135deg,#ea580c,var(--orange));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(249,115,22,.3);}
+.tog.on-green{background:linear-gradient(135deg,#059669,var(--green));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(16,185,129,.3);}
+
+.calc-btn{
+  width:100%;margin-top:20px;padding:17px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  color:#fff;font-size:16px;font-weight:700;letter-spacing:4px;cursor:pointer;
+  font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;
+  box-shadow:0 4px 20px rgba(59,130,246,.35);transition:transform .1s,filter .1s;
+}
+.calc-btn:active{transform:scale(0.98);filter:brightness(0.95);}
+
+/* ── RESULTS ── */
+#results{display:none;margin-top:20px;}
+
+.score-hero{
+  background:var(--bg2);border:2px solid var(--border);border-radius:16px;
+  padding:24px 20px;text-align:center;margin-bottom:14px;
+  transition:border-color .3s,box-shadow .3s;
+}
+.score-hero-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:4px;color:var(--text3);margin-bottom:4px;}
+.score-hero-num{font-family:'Barlow Condensed',sans-serif;font-size:88px;font-weight:800;line-height:1;transition:color .3s;}
+.score-hero-status{font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:3px;margin-top:4px;}
+
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;}
+.comp-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.comp-name{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;color:var(--text3);margin-bottom:4px;}
+.comp-pts{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;line-height:1;}
+.comp-of{font-size:11px;color:var(--text3);margin-top:2px;}
+.comp-bar{margin-top:8px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.comp-fill{height:3px;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+.tgt-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;}
+.tgt-card-header{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--text3);margin-bottom:12px;}
+.tgt-rows{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tgt-row{background:var(--bg);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;}
+.tgt-name{font-family:'Barlow Condensed',sans-serif;font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:2px;}
+.tgt-val{font-size:14px;color:var(--text);font-weight:600;}
+.tgt-pts{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--green);}
+.tgt-footer{margin-top:10px;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:12px;color:var(--text3);}
+.tgt-footer span{color:var(--green);font-weight:600;}
+
+/* ── CHARTS PAGE ── */
+.charts-wrap{padding:16px;max-width:520px;margin:0 auto;}
+.chart-section{margin-bottom:8px;}
+.chart-toggle{
+  width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;
+  cursor:pointer;user-select:none;
+}
+.chart-toggle:active{background:var(--bg3);}
+.chart-toggle-left{display:flex;align-items:center;gap:12px;}
+.chart-toggle-icon{font-size:20px;}
+.chart-toggle-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--text);}
+.chart-toggle-pts{font-size:11px;color:var(--text3);margin-top:1px;}
+.chart-toggle-arrow{color:var(--text3);font-size:16px;transition:transform .25s;}
+.chart-toggle-arrow.open{transform:rotate(180deg);}
+.chart-body{display:none;background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;}
+.chart-body.open{display:block;}
+
+/* Table styles */
+.chart-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.chart-table{width:100%;border-collapse:collapse;font-size:12px;font-family:'Barlow Condensed',sans-serif;}
+.chart-table th{background:var(--bg);padding:8px 6px;text-align:center;font-size:10px;letter-spacing:1px;color:var(--text3);font-weight:700;border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:2;}
+.chart-table th.sticky-left{position:sticky;left:0;z-index:3;background:var(--bg);}
+.chart-table td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap;}
+.chart-table td.sticky-left{position:sticky;left:0;background:var(--bg2);font-weight:700;color:var(--cyan);z-index:1;border-right:1px solid var(--border);}
+.chart-table tr:last-child td{border-bottom:none;}
+.chart-table tr:hover td{background:rgba(255,255,255,.02);}
+.chart-table .age-header{background:var(--bg);text-align:center;padding:6px;font-size:10px;letter-spacing:2px;color:var(--text2);border-bottom:1px solid var(--border);}
+/* Color rows by score range */
+.pts-high td{color:#e8edf5;}
+.pts-mid td{color:#94a3b8;}
+.pts-low td{color:#64748b;}
+
+/* Bracket filter */
+.bracket-filter{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.bracket-filter::-webkit-scrollbar{display:none;}
+.bf-btn{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg);color:var(--text3);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.bf-btn.active{background:var(--cyan);color:#000;border-color:var(--cyan);}
+
+/* WHtR special */
+.whtr-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin:0;}
+.whtr-cell{background:var(--bg2);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;}
+.whtr-pts{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;}
+.whtr-ratio{font-size:13px;color:var(--text2);}
+.whtr-low{color:var(--green);}
+.whtr-mod{color:var(--amber);}
+.whtr-high{color:var(--red);}
+
+/* walk table */
+.walk-grid{padding:12px 14px;}
+.walk-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.walk-row:last-child{border-bottom:none;}
+.walk-age{color:var(--text2);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;}
+.walk-m{color:var(--blue);}
+.walk-f{color:var(--orange);}
+
+/* ── INSTALL BANNER ── */
+#install-banner{
+  display:none;position:fixed;bottom:calc(var(--safe-bottom) + 64px);left:16px;right:16px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  border-radius:14px;padding:14px 16px;z-index:100;
+  box-shadow:0 8px 32px rgba(59,130,246,.4);
+  display:none;align-items:center;justify-content:space-between;gap:12px;
+}
+#install-banner.show{display:flex;}
+.install-text{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;color:#fff;}
+.install-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:1px;}
+.install-btn{background:rgba(255,255,255,.25);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.install-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:20px;cursor:pointer;padding:4px;flex-shrink:0;}
+
+@media(max-width:360px){
+  .score-hero-num{font-size:72px;}
+  .comp-pts{font-size:32px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title">PFRA</div>
+    <div class="topbar-sub">SCORE CALCULATOR</div>
+  </div>
+  <div class="topbar-badge">1 MAR 26</div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tabnav">
+  <div class="tab active" id="tab-calc" onclick="switchTab('calc')">
+    <span class="tab-icon">🎯</span>Calculator
+  </div>
+  <div class="tab" id="tab-charts" onclick="switchTab('charts')">
+    <span class="tab-icon">📋</span>Charts
+  </div>
+</div>
+
+<!-- CALCULATOR PAGE -->
+<div class="page active" id="page-calc">
+<div class="calc-wrap">
+
+  <!-- Age / Gender -->
+  <div class="section-header"><span class="section-header-label" style="color:var(--cyan)">Profile</span></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Age</div>
+      <input type="text" id="age" min="17" max="99" placeholder="26" oninput="onAgeChange()"/>
+      <div class="input-note" id="bracket-note"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Gender</div>
+      <div class="tog-row" style="margin-bottom:0">
+        <button class="tog on-blue" id="tog-M" onclick="setGender('M')">Male</button>
+        <button class="tog" id="tog-F" onclick="setGender('F')">Female</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body Comp -->
+  <div class="section-header">
+    <span class="section-header-label" style="color:#38bdf8">Body Composition</span>
+    <span class="section-header-pts">20 pts</span>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Waist (in)</div>
+      <input type="text" id="waist" step="0.1" placeholder="32.0" oninput="onWHtR()"/>
+    </div>
+    <div class="card">
+      <div class="card-label">Height (in)</div>
+      <input type="text" id="height" step="0.5" placeholder="67" oninput="onWHtR()"/>
+      <div class="input-note" id="ratio-note"></div>
+    </div>
+  </div>
+
+  <!-- Push-up -->
+  <div class="section-header">
+    <span class="section-header-label" style="color:var(--purple)">Push-Up</span>
+    <span class="section-header-pts">15 pts</span>
+  </div>
+  <div class="card">
+    <div class="tog-row">
+      <button class="tog on-purple" id="tog-std" onclick="setPuType('std')">Standard</button>
+      <button class="tog" id="tog-hr" onclick="setPuType('hr')">Hand Release</button>
+    </div>
+    <input type="text" id="pu-reps" placeholder="Reps completed"/>
+  </div>
+
+  <!-- Core -->
+  <div class="section-header">
+    <span class="section-header-label" style="color:var(--orange)">Core Endurance</span>
+    <span class="section-header-pts">15 pts</span>
+  </div>
+  <div class="card">
+    <div class="tog-row">
+      <button class="tog on-orange" id="tog-situp" onclick="setCoreType('situp')">Sit-Up</button>
+      <button class="tog" id="tog-clrc" onclick="setCoreType('clrc')">CLRC</button>
+      <button class="tog" id="tog-plank" onclick="setCoreType('plank')">Plank</button>
+    </div>
+    <input type="text" id="core-val" placeholder="Reps completed"/>
+  </div>
+
+  <!-- Cardio -->
+  <div class="section-header">
+    <span class="section-header-label" style="color:var(--green)">Cardio Fitness</span>
+    <span class="section-header-pts">50 pts</span>
+  </div>
+  <div class="card">
+    <div class="tog-row">
+      <button class="tog on-green" id="tog-run" onclick="setCardioType('run')">2-Mile Run</button>
+      <button class="tog" id="tog-hamr" onclick="setCardioType('hamr')">20m HAMR</button>
+    </div>
+    <input type="text" id="cardio-val" placeholder="Time (m:ss e.g. 15:29)"/>
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">Calculate Score</button>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="score-hero" id="score-hero">
+      <div class="score-hero-label">Composite Score</div>
+      <div class="score-hero-num" id="score-num">—</div>
+      <div class="score-hero-status" id="score-status"></div>
+      <div class="comp-grid">
+        <div class="comp-card">
+          <div class="comp-name" id="cn-body">BODY COMP</div>
+          <div class="comp-pts" id="cp-body" style="color:var(--text3)">—</div>
+          <div class="comp-of">/ 20 pts</div>
+          <div class="comp-bar"><div class="comp-fill" id="cf-body" style="width:0;background:var(--green)"></div></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-name" id="cn-pu">PUSH-UP</div>
+          <div class="comp-pts" id="cp-pu" style="color:var(--text3)">—</div>
+          <div class="comp-of">/ 15 pts</div>
+          <div class="comp-bar"><div class="comp-fill" id="cf-pu" style="width:0;background:var(--green)"></div></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-name" id="cn-core">CORE</div>
+          <div class="comp-pts" id="cp-core" style="color:var(--text3)">—</div>
+          <div class="comp-of">/ 15 pts</div>
+          <div class="comp-bar"><div class="comp-fill" id="cf-core" style="width:0;background:var(--green)"></div></div>
+        </div>
+        <div class="comp-card">
+          <div class="comp-name" id="cn-cardio">CARDIO</div>
+          <div class="comp-pts" id="cp-cardio" style="color:var(--text3)">—</div>
+          <div class="comp-of">/ 50 pts</div>
+          <div class="comp-bar"><div class="comp-fill" id="cf-cardio" style="width:0;background:var(--green)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 90% Targets -->
+    <div class="tgt-card">
+      <div class="tgt-card-header" id="tgt-header">90% TARGET REFERENCE</div>
+      <div class="tgt-rows">
+        <div class="tgt-row">
+          <div><div class="tgt-name">BODY COMP</div><div class="tgt-val">WHtR ≤ 0.49</div></div>
+          <div class="tgt-pts">20</div>
+        </div>
+        <div class="tgt-row">
+          <div><div class="tgt-name" id="tgt-pu-name">PUSH-UP</div><div class="tgt-val" id="tgt-pu-val">—</div></div>
+          <div class="tgt-pts">13.5</div>
+        </div>
+        <div class="tgt-row">
+          <div><div class="tgt-name" id="tgt-core-name">CORE</div><div class="tgt-val" id="tgt-core-val">—</div></div>
+          <div class="tgt-pts">13.5</div>
+        </div>
+        <div class="tgt-row">
+          <div><div class="tgt-name" id="tgt-cardio-name">CARDIO</div><div class="tgt-val" id="tgt-cardio-val">—</div></div>
+          <div class="tgt-pts">45</div>
+        </div>
+      </div>
+      <div class="tgt-footer">At these thresholds: 20 + 13.5 + 13.5 + 45 = <span>92.0 pts</span></div>
+    </div>
+  </div>
+
+</div><!-- /calc-wrap -->
+</div><!-- /page-calc -->
+
+<!-- CHARTS PAGE -->
+<div class="page" id="page-charts">
+<div class="charts-wrap">
+
+  <!-- WHtR -->
+  <div class="chart-section">
+    <div class="chart-toggle" onclick="toggleChart('whtr')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">📏</span>
+        <div><div class="chart-toggle-name">Waist-to-Height Ratio</div><div class="chart-toggle-pts">20 pts · All ages &amp; genders same</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-whtr">▼</span>
+    </div>
+    <div class="chart-body" id="body-whtr">
+      <div class="whtr-grid">
+        <div class="whtr-cell"><span class="whtr-pts whtr-low">20.0</span><span class="whtr-ratio">≤ 0.49</span></div>
+        <div class="whtr-cell" style="background:rgba(16,185,129,.05)"><span style="font-size:11px;color:var(--green)">LOW RISK</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-low">19.0</span><span class="whtr-ratio">0.50</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-low">18.0</span><span class="whtr-ratio">0.51</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-low">17.0</span><span class="whtr-ratio">0.52</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-low">16.0</span><span class="whtr-ratio">0.53</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-low">15.0</span><span class="whtr-ratio">0.54</span></div>
+        <div class="whtr-cell" style="background:rgba(245,158,11,.05)"><span style="font-size:11px;color:var(--amber)">MOD RISK</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-mod">12.5</span><span class="whtr-ratio">0.55</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-mod">10.0</span><span class="whtr-ratio">0.56</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-mod">7.5</span><span class="whtr-ratio">0.57</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-mod">5.0</span><span class="whtr-ratio">0.58</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-mod">2.5</span><span class="whtr-ratio">0.59</span></div>
+        <div class="whtr-cell" style="background:rgba(239,68,68,.05)"><span style="font-size:11px;color:var(--red)">HIGH RISK</span></div>
+        <div class="whtr-cell"><span class="whtr-pts whtr-high">0</span><span class="whtr-ratio">≥ 0.60</span></div>
+        <div class="whtr-cell"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Push-up -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('pu')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">💪</span>
+        <div><div class="chart-toggle-name">Push-Up (Standard)</div><div class="chart-toggle-pts">15 pts · Reps</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-pu">▼</span>
+    </div>
+    <div class="chart-body" id="body-pu">
+      <div class="bracket-filter" id="bf-pu"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-pu"></table></div>
+    </div>
+  </div>
+
+  <!-- HR Push-up -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('hrpu')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">🤲</span>
+        <div><div class="chart-toggle-name">Hand Release Push-Up</div><div class="chart-toggle-pts">15 pts · Reps</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-hrpu">▼</span>
+    </div>
+    <div class="chart-body" id="body-hrpu">
+      <div class="bracket-filter" id="bf-hrpu"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-hrpu"></table></div>
+    </div>
+  </div>
+
+  <!-- Sit-up -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('su')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">🔄</span>
+        <div><div class="chart-toggle-name">Sit-Up</div><div class="chart-toggle-pts">15 pts · Reps</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-su">▼</span>
+    </div>
+    <div class="chart-body" id="body-su">
+      <div class="bracket-filter" id="bf-su"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-su"></table></div>
+    </div>
+  </div>
+
+  <!-- CLRC -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('clrc')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">🦵</span>
+        <div><div class="chart-toggle-name">Cross-Leg Reverse Crunch</div><div class="chart-toggle-pts">15 pts · Reps</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-clrc">▼</span>
+    </div>
+    <div class="chart-body" id="body-clrc">
+      <div class="bracket-filter" id="bf-clrc"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-clrc"></table></div>
+    </div>
+  </div>
+
+  <!-- Plank -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('plank')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">⏱️</span>
+        <div><div class="chart-toggle-name">Forearm Plank</div><div class="chart-toggle-pts">15 pts · Time (m:ss)</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-plank">▼</span>
+    </div>
+    <div class="chart-body" id="body-plank">
+      <div class="bracket-filter" id="bf-plank"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-plank"></table></div>
+    </div>
+  </div>
+
+  <!-- 2-Mile Run -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('run')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">🏃</span>
+        <div><div class="chart-toggle-name">2-Mile Run</div><div class="chart-toggle-pts">50 pts · Time (m:ss) — lower is better</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-run">▼</span>
+    </div>
+    <div class="chart-body" id="body-run">
+      <div class="bracket-filter" id="bf-run"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-run"></table></div>
+    </div>
+  </div>
+
+  <!-- HAMR -->
+  <div class="chart-section" style="margin-top:8px">
+    <div class="chart-toggle" onclick="toggleChart('hamr')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">🔀</span>
+        <div><div class="chart-toggle-name">20-Meter HAMR</div><div class="chart-toggle-pts">50 pts · Shuttles</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-hamr">▼</span>
+    </div>
+    <div class="chart-body" id="body-hamr">
+      <div class="bracket-filter" id="bf-hamr"></div>
+      <div class="chart-table-wrap"><table class="chart-table" id="tbl-hamr"></table></div>
+    </div>
+  </div>
+
+  <!-- 2km Walk -->
+  <div class="chart-section" style="margin-top:8px;margin-bottom:8px;">
+    <div class="chart-toggle" onclick="toggleChart('walk')">
+      <div class="chart-toggle-left">
+        <span class="chart-toggle-icon">🚶</span>
+        <div><div class="chart-toggle-name">2.0 km Walk (Alt Cardio)</div><div class="chart-toggle-pts">Maximum allowed time by age</div></div>
+      </div>
+      <span class="chart-toggle-arrow" id="arr-walk">▼</span>
+    </div>
+    <div class="chart-body" id="body-walk">
+      <div class="walk-grid">
+        <div class="walk-row" style="font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--text3);letter-spacing:2px;padding-bottom:6px;">
+          <span>AGE</span><span class="walk-m">MALE MAX</span><span class="walk-f">FEMALE MAX</span>
+        </div>
+        <div class="walk-row"><span class="walk-age">&lt; 30</span><span class="walk-m">16:16</span><span class="walk-f">17:22</span></div>
+        <div class="walk-row"><span class="walk-age">30–39</span><span class="walk-m">16:18</span><span class="walk-f">17:28</span></div>
+        <div class="walk-row"><span class="walk-age">40–49</span><span class="walk-m">16:23</span><span class="walk-f">17:49</span></div>
+        <div class="walk-row"><span class="walk-age">50–59</span><span class="walk-m">16:40</span><span class="walk-f">18:11</span></div>
+        <div class="walk-row"><span class="walk-age">60+</span><span class="walk-m">16:58</span><span class="walk-f">18:53</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /page-charts -->
+
+<!-- Install Banner -->
+<div id="install-banner">
+  <div>
+    <div class="install-text">Add to Home Screen</div>
+    <div class="install-sub">Install for offline access</div>
+  </div>
+  <button class="install-btn" id="install-btn">Install</button>
+  <button class="install-close" onclick="document.getElementById('install-banner').classList.remove('show')">✕</button>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let gender='M', puType='std', coreType='situp', cardioType='run';
+const AGE_LABELS=['Under 25','25-29','30-34','35-39','40-44','45-49','50-54','55-59','60+'];
+
+// ── SCORING DATA (extracted from PDF) ────────────────────────────────────────
+const PUSHUP={0:[[15,67,50],[14.5,66,49],[14,64,47],[13.5,63,46],[13,61,44],[12.5,60,43],[12,58,42],[11.5,57,40],[11,55,39],[10.5,54,37],[10,52,36],[9.5,51,35],[9,49,33],[8.5,48,32],[8,46,30],[7.5,45,29],[7,43,28],[6.5,42,26],[6,40,25],[5.5,39,23],[5,37,22],[4.5,36,21],[4,34,19],[3.5,33,18],[3,31,16],[2.5,30,15]],1:[[15,63,47],[14.5,62,46],[14,60,44],[13.5,59,43],[13,57,42],[12.5,56,40],[12,55,39],[11.5,53,38],[11,52,36],[10.5,50,35],[10,49,34],[9.5,48,32],[9,46,31],[8.5,45,30],[8,43,29],[7.5,42,27],[7,41,26],[6.5,39,25],[6,38,23],[5.5,36,22],[5,35,21],[4.5,34,19],[4,32,18],[3.5,31,17],[3,29,15],[2.5,28,14]],2:[[15,60,44],[14.5,59,42],[14,57,41],[13.5,56,40],[13,55,39],[12.5,53,37],[12,52,36],[11.5,51,35],[11,49,34],[10.5,48,32],[10,47,31],[9.5,45,30],[9,44,29],[8.5,43,27],[8,41,26],[7.5,40,25],[7,39,24],[6.5,37,22],[6,36,21],[5.5,35,20],[5,33,19],[4.5,32,17],[4,31,16],[3.5,29,15],[3,26,14],[2.5,26,12]],3:[[15,56,42],[14.5,55,41],[14,53,40],[13.5,52,38],[13,51,37],[12.5,49,36],[12,48,35],[11.5,47,33],[11,45,32],[10.5,44,31],[10,43,30],[9.5,41,28],[9,40,27],[8.5,39,26],[8,38,25],[7.5,36,23],[7,35,22],[6.5,34,21],[6,32,20],[5.5,31,18],[5,30,17],[4.5,28,16],[4,27,15],[3.5,26,13],[3,24,12],[2.5,23,11]],4:[[15,52,39],[14.5,51,38],[14,50,37],[13.5,49,36],[13,48,35],[12.5,46,33],[12,45,32],[11.5,44,31],[11,42,30],[10.5,41,29],[10,40,27],[9.5,39,26],[9,37,25],[8.5,36,24],[8,35,23],[7.5,33,21],[7,32,20],[6.5,31,19],[6,30,18],[5.5,28,17],[5,27,15],[4.5,26,14],[4,24,13],[3.5,23,12],[3,22,11],[2.5,21,10]],5:[[15,49,36],[14.5,47,35],[14,46,34],[13.5,45,33],[13,44,32],[12.5,43,30],[12,42,29],[11.5,40,28],[11,39,27],[10.5,38,26],[10,37,25],[9.5,36,24],[9,35,23],[8.5,33,21],[8,32,20],[7.5,31,19],[7,30,18],[6.5,29,17],[6,28,16],[5.5,26,15],[5,25,14],[4.5,24,12],[4,23,11],[3.5,22,10],[3,21,9],[2.5,19,8]],6:[[15,45,34],[14.5,44,33],[14,43,32],[13.5,42,31],[13,41,30],[12.5,39,29],[12,38,28],[11.5,37,26],[11,36,25],[10.5,35,24],[10,34,23],[9.5,33,22],[9,32,21],[8.5,30,20],[8,29,19],[7.5,28,18],[7,27,17],[6.5,26,16],[6,25,15],[5.5,24,13],[5,23,12],[4.5,21,11],[4,20,10],[3.5,19,9],[3,18,8],[2.5,17,7]],7:[[15,42,31],[14.5,41,30],[14,40,29],[13.5,39,28],[13,38,27],[12.5,36,26],[12,35,25],[11.5,34,24],[11,33,23],[10.5,32,22],[10,31,21],[9.5,30,20],[9,29,19],[8.5,27,17],[8,26,16],[7.5,25,15],[7,24,14],[6.5,23,13],[6,22,12],[5.5,21,11],[5,20,10],[4.5,18,9],[4,17,8],[3.5,16,7],[3,15,6],[2.5,14,5]],8:[[15,38,28],[14.5,37,27],[14,36,26],[13.5,35,25],[13,34,24],[12.5,33,23],[12,32,22],[11.5,31,21],[11,30,20],[10.5,29,19],[10,28,18],[9.5,27,17],[9,26,16],[8.5,24,15],[8,23,14],[7.5,22,13],[7,21,12],[6.5,20,11],[6,19,10],[5.5,18,9],[5,17,8],[4.5,16,7],[4,15,6],[3.5,14,5],[3,13,4],[2.5,12,3]]};
+const HRPU={0:[[15,52,42],[14.5,51,41],[14,50,40],[13.5,49,39],[13,48,38],[12.5,47,37],[12,46,36],[11.5,45,35],[11,44,34],[10.5,43,33],[10,42,32],[9.5,41,31],[9,40,30],[8.5,39,29],[8,38,28],[7.5,37,27],[7,36,26],[6.5,35,25],[6,34,24],[5.5,33,23],[5,32,22],[4.5,31,21],[4,30,20],[3.5,29,19],[3,28,18],[2.5,27,17]],1:[[15,50,40],[14.5,49,39],[14,48,38],[13.5,47,37],[13,46,36],[12.5,45,35],[12,44,34],[11.5,43,33],[11,42,32],[10.5,41,31],[10,40,30],[9.5,39,29],[9,38,28],[8.5,37,27],[8,36,26],[7.5,35,25],[7,34,24],[6.5,33,23],[6,32,22],[5.5,31,21],[5,30,20],[4.5,29,19],[4,28,18],[3.5,27,17],[3,26,16],[2.5,25,15]],2:[[15,48,38],[14.5,47,37],[14,46,36],[13.5,45,35],[13,44,34],[12.5,43,33],[12,42,32],[11.5,41,31],[11,40,30],[10.5,39,29],[10,38,28],[9.5,37,27],[9,36,26],[8.5,35,25],[8,34,24],[7.5,33,23],[7,32,22],[6.5,31,21],[6,30,20],[5.5,29,19],[5,28,18],[4.5,27,17],[4,26,16],[3.5,25,15],[3,24,14],[2.5,23,13]],3:[[15,46,36],[14.5,45,35],[14,44,34],[13.5,43,33],[13,42,32],[12.5,41,31],[12,40,30],[11.5,39,29],[11,38,28],[10.5,37,27],[10,36,26],[9.5,35,25],[9,34,24],[8.5,33,23],[8,32,22],[7.5,31,21],[7,30,20],[6.5,29,19],[6,28,18],[5.5,27,17],[5,26,16],[4.5,25,15],[4,24,14],[3.5,23,13],[3,22,12],[2.5,21,11]],4:[[15,44,34],[14.5,43,33],[14,42,32],[13.5,41,31],[13,40,30],[12.5,39,29],[12,38,28],[11.5,37,27],[11,36,26],[10.5,35,25],[10,34,24],[9.5,33,23],[9,32,22],[8.5,31,21],[8,30,20],[7.5,29,19],[7,28,18],[6.5,27,17],[6,26,16],[5.5,25,15],[5,24,14],[4.5,23,13],[4,22,12],[3.5,21,11],[3,20,10],[2.5,19,9]],5:[[15,42,32],[14.5,41,31],[14,40,30],[13.5,39,29],[13,38,28],[12.5,37,27],[12,36,26],[11.5,35,25],[11,34,24],[10.5,33,23],[10,32,22],[9.5,31,21],[9,30,20],[8.5,29,19],[8,28,18],[7.5,27,17],[7,26,16],[6.5,25,15],[6,24,14],[5.5,23,13],[5,22,12],[4.5,21,11],[4,20,10],[3.5,19,9],[3,18,8],[2.5,17,7]],6:[[15,40,30],[14.5,39,29],[14,38,28],[13.5,37,27],[13,36,26],[12.5,35,25],[12,34,24],[11.5,33,23],[11,32,22],[10.5,31,21],[10,30,20],[9.5,29,19],[9,28,18],[8.5,27,17],[8,26,16],[7.5,25,15],[7,24,14],[6.5,23,13],[6,22,12],[5.5,21,11],[5,20,10],[4.5,19,9],[4,18,8],[3.5,17,7],[3,16,6],[2.5,15,5]],7:[[15,38,28],[14.5,37,27],[14,36,26],[13.5,35,25],[13,34,24],[12.5,33,23],[12,32,22],[11.5,31,21],[11,30,20],[10.5,29,19],[10,28,18],[9.5,27,17],[9,26,16],[8.5,25,15],[8,24,14],[7.5,23,13],[7,22,12],[6.5,21,11],[6,20,10],[5.5,19,9],[5,18,8],[4.5,17,7],[4,16,6],[3.5,15,5],[3,14,4],[2.5,13,3]],8:[[15,36,26],[14.5,35,25],[14,34,24],[13.5,33,23],[13,32,22],[12.5,31,21],[12,30,20],[11.5,29,19],[11,28,18],[10.5,27,17],[10,26,16],[9.5,25,15],[9,24,14],[8.5,23,13],[8,22,12],[7.5,21,11],[7,20,10],[6.5,19,9],[6,18,8],[5.5,17,7],[5,16,6],[4.5,15,5],[4,14,4],[3.5,13,3],[3,12,2],[2.5,11,1]]};
+const SITUP={0:[[15,58,54],[14.5,57,53],[14,56,52],[13.5,55,51],[13,54,50],[12.5,53,49],[12,52,48],[11.5,51,47],[11,50,46],[10.5,49,45],[10,48,44],[9.5,47,43],[9,46,42],[8.5,45,41],[8,44,40],[7.5,43,39],[7,42,38],[6.5,41,37],[6,40,36],[5.5,39,35],[5,38,34],[4.5,37,33],[4,36,32],[3.5,35,31],[3,34,30],[2.5,33,29]],1:[[15,56,50],[14.5,55,49],[14,54,48],[13.5,53,47],[13,52,46],[12.5,51,45],[12,50,44],[11.5,49,43],[11,48,42],[10.5,47,41],[10,46,40],[9.5,45,39],[9,44,38],[8.5,43,37],[8,42,36],[7.5,41,35],[7,40,34],[6.5,39,33],[6,38,32],[5.5,37,31],[5,36,30],[4.5,35,29],[4,34,28],[3.5,33,27],[3,32,26],[2.5,31,25]],2:[[15,54,45],[14.5,53,44],[14,52,43],[13.5,51,42],[13,50,41],[12.5,49,40],[12,48,39],[11.5,47,38],[11,46,37],[10.5,45,36],[10,44,35],[9.5,43,34],[9,42,33],[8.5,41,32],[8,40,31],[7.5,39,30],[7,38,29],[6.5,37,28],[6,36,27],[5.5,35,26],[5,34,25],[4.5,33,24],[4,32,23],[3.5,31,22],[3,30,21],[2.5,29,20]],3:[[15,52,43],[14.5,51,42],[14,50,41],[13.5,49,40],[13,48,39],[12.5,47,38],[12,46,37],[11.5,45,36],[11,44,35],[10.5,43,34],[10,42,33],[9.5,41,32],[9,40,31],[8.5,39,30],[8,38,29],[7.5,37,28],[7,36,27],[6.5,35,26],[6,34,25],[5.5,33,24],[5,32,23],[4.5,31,22],[4,30,21],[3.5,29,20],[3,28,19],[2.5,27,18]],4:[[15,50,41],[14.5,49,40],[14,48,39],[13.5,47,38],[13,46,37],[12.5,45,36],[12,44,35],[11.5,43,34],[11,42,33],[10.5,41,32],[10,40,31],[9.5,39,30],[9,38,29],[8.5,37,28],[8,36,27],[7.5,35,26],[7,34,25],[6.5,33,24],[6,32,23],[5.5,31,22],[5,30,21],[4.5,29,20],[4,28,19],[3.5,27,18],[3,26,17],[2.5,25,16]],5:[[15,48,35],[14.5,47,34],[14,46,33],[13.5,45,32],[13,44,31],[12.5,43,30],[12,42,29],[11.5,41,28],[11,40,27],[10.5,39,26],[10,38,25],[9.5,37,24],[9,36,23],[8.5,35,22],[8,34,21],[7.5,33,20],[7,32,19],[6.5,31,18],[6,30,17],[5.5,29,16],[5,28,15],[4.5,27,14],[4,26,13],[3.5,25,12],[3,24,11],[2.5,23,10]],6:[[15,46,34],[14.5,45,33],[14,44,32],[13.5,43,31],[13,42,30],[12.5,41,29],[12,40,28],[11.5,39,27],[11,38,26],[10.5,37,25],[10,36,24],[9.5,35,23],[9,34,22],[8.5,33,21],[8,32,20],[7.5,31,19],[7,30,18],[6.5,29,17],[6,28,16],[5.5,27,15],[5,26,14],[4.5,25,13],[4,24,12],[3.5,23,11],[3,22,10],[2.5,21,9]],7:[[15,44,32],[14.5,43,31],[14,42,30],[13.5,41,29],[13,40,28],[12.5,39,27],[12,38,26],[11.5,37,25],[11,36,24],[10.5,35,23],[10,34,22],[9.5,33,21],[9,32,20],[8.5,31,19],[8,30,18],[7.5,29,17],[7,28,16],[6.5,27,15],[6,26,14],[5.5,25,13],[5,24,12],[4.5,23,11],[4,22,10],[3.5,21,9],[3,20,8],[2.5,19,7]],8:[[15,42,31],[14.5,41,30],[14,40,29],[13.5,39,28],[13,38,27],[12.5,37,26],[12,36,25],[11.5,35,24],[11,34,23],[10.5,33,22],[10,32,21],[9.5,31,20],[9,30,19],[8.5,29,18],[8,28,17],[7.5,27,16],[7,26,15],[6.5,25,14],[6,24,13],[5.5,23,12],[5,22,11],[4.5,21,10],[4,20,9],[3.5,19,8],[3,18,7],[2.5,17,6]]};
+const CLRC={0:[[15,60,58],[14.5,59,57],[14,58,56],[13.5,57,55],[13,56,54],[12.5,55,53],[12,54,52],[11.5,53,51],[11,52,50],[10.5,51,49],[10,50,48],[9.5,49,47],[9,48,46],[8.5,47,45],[8,46,44],[7.5,45,43],[7,44,42],[6.5,43,41],[6,42,40],[5.5,41,39],[5,40,38],[4.5,39,37],[4,38,36],[3.5,37,35],[3,36,34],[2.5,35,33]],1:[[15,58,56],[14.5,57,55],[14,56,54],[13.5,55,53],[13,54,52],[12.5,53,51],[12,52,50],[11.5,51,49],[11,50,48],[10.5,49,47],[10,48,46],[9.5,47,45],[9,46,44],[8.5,45,43],[8,44,42],[7.5,43,41],[7,42,40],[6.5,41,39],[6,40,38],[5.5,39,37],[5,38,36],[4.5,37,35],[4,36,34],[3.5,35,33],[3,34,32],[2.5,33,31]],2:[[15,56,54],[14.5,55,53],[14,54,52],[13.5,53,51],[13,52,50],[12.5,51,49],[12,50,48],[11.5,49,47],[11,48,46],[10.5,47,45],[10,46,44],[9.5,45,43],[9,44,42],[8.5,43,41],[8,42,40],[7.5,41,39],[7,40,38],[6.5,39,37],[6,38,36],[5.5,37,35],[5,36,34],[4.5,35,33],[4,34,32],[3.5,33,31],[3,32,30],[2.5,31,29]],3:[[15,54,52],[14.5,53,51],[14,52,50],[13.5,51,49],[13,50,48],[12.5,49,47],[12,48,46],[11.5,47,45],[11,46,44],[10.5,45,43],[10,44,42],[9.5,43,41],[9,42,40],[8.5,41,39],[8,40,38],[7.5,39,37],[7,38,36],[6.5,37,35],[6,36,34],[5.5,35,33],[5,34,32],[4.5,33,31],[4,32,30],[3.5,31,29],[3,30,28],[2.5,29,27]],4:[[15,52,50],[14.5,51,49],[14,50,48],[13.5,49,47],[13,48,46],[12.5,47,45],[12,46,44],[11.5,45,43],[11,44,42],[10.5,43,41],[10,42,40],[9.5,41,39],[9,40,38],[8.5,39,37],[8,38,36],[7.5,37,35],[7,36,34],[6.5,35,33],[6,34,32],[5.5,33,31],[5,32,30],[4.5,31,29],[4,30,28],[3.5,29,27],[3,28,26],[2.5,27,25]],5:[[15,50,48],[14.5,49,47],[14,48,46],[13.5,47,45],[13,46,44],[12.5,45,43],[12,44,42],[11.5,43,41],[11,42,40],[10.5,41,39],[10,40,38],[9.5,39,37],[9,38,36],[8.5,37,35],[8,36,34],[7.5,35,33],[7,34,32],[6.5,33,31],[6,32,30],[5.5,31,29],[5,30,28],[4.5,29,27],[4,28,26],[3.5,27,25],[3,26,24],[2.5,25,23]],6:[[15,48,46],[14.5,47,45],[14,46,44],[13.5,45,43],[13,44,42],[12.5,43,41],[12,42,40],[11.5,41,39],[11,40,38],[10.5,39,37],[10,38,36],[9.5,37,35],[9,36,34],[8.5,35,33],[8,34,32],[7.5,33,31],[7,32,30],[6.5,31,29],[6,30,28],[5.5,29,27],[5,28,26],[4.5,27,25],[4,26,24],[3.5,25,23],[3,24,22],[2.5,23,21]],7:[[15,46,44],[14.5,45,43],[14,44,42],[13.5,43,41],[13,42,40],[12.5,41,39],[12,40,38],[11.5,39,37],[11,38,36],[10.5,37,35],[10,36,34],[9.5,35,33],[9,34,32],[8.5,33,31],[8,32,30],[7.5,31,29],[7,30,28],[6.5,29,27],[6,28,26],[5.5,27,25],[5,26,24],[4.5,25,23],[4,24,22],[3.5,23,21],[3,22,20],[2.5,21,19]],8:[[15,44,42],[14.5,43,41],[14,42,40],[13.5,41,39],[13,40,38],[12.5,39,37],[12,38,36],[11.5,37,35],[11,36,34],[10.5,35,33],[10,34,32],[9.5,33,31],[9,32,30],[8.5,31,29],[8,30,28],[7.5,29,27],[7,28,26],[6.5,27,25],[6,26,24],[5.5,25,23],[5,24,22],[4.5,23,21],[4,22,20],[3.5,21,19],[3,20,18],[2.5,19,17]]};
+const PLANK={0:[[15,220,215],[14.5,215,210],[14,210,205],[13.5,205,200],[13,200,195],[12.5,195,190],[12,190,185],[11.5,185,180],[11,180,175],[10.5,175,170],[10,170,165],[9.5,165,160],[9,160,155],[8.5,155,150],[8,150,145],[7.5,145,140],[7,140,135],[6.5,135,130],[6,130,125],[5.5,125,120],[5,120,115],[4.5,115,110],[4,110,105],[3.5,105,100],[3,100,95],[2.5,95,90]],1:[[15,215,210],[14.5,210,205],[14,205,200],[13.5,200,195],[13,195,190],[12.5,190,185],[12,185,180],[11.5,180,175],[11,175,170],[10.5,170,165],[10,165,160],[9.5,160,155],[9,155,150],[8.5,150,145],[8,145,140],[7.5,140,135],[7,135,130],[6.5,130,125],[6,125,120],[5.5,120,115],[5,115,110],[4.5,110,105],[4,105,100],[3.5,100,95],[3,95,90],[2.5,90,85]],2:[[15,210,205],[14.5,205,200],[14,200,195],[13.5,195,190],[13,190,185],[12.5,185,180],[12,180,175],[11.5,175,170],[11,170,165],[10.5,165,160],[10,160,155],[9.5,155,150],[9,150,145],[8.5,145,140],[8,140,135],[7.5,135,130],[7,130,125],[6.5,125,120],[6,120,115],[5.5,115,110],[5,110,105],[4.5,105,100],[4,100,95],[3.5,95,90],[3,90,85],[2.5,85,80]],3:[[15,205,200],[14.5,200,195],[14,195,190],[13.5,190,185],[13,185,180],[12.5,180,175],[12,175,170],[11.5,170,165],[11,165,160],[10.5,160,155],[10,155,150],[9.5,150,145],[9,145,140],[8.5,140,135],[8,135,130],[7.5,130,125],[7,125,120],[6.5,120,115],[6,115,110],[5.5,110,105],[5,105,100],[4.5,100,95],[4,95,90],[3.5,90,85],[3,85,80],[2.5,80,75]],4:[[15,200,195],[14.5,195,190],[14,190,185],[13.5,185,180],[13,180,175],[12.5,175,170],[12,170,165],[11.5,165,160],[11,160,155],[10.5,155,150],[10,150,145],[9.5,145,140],[9,140,135],[8.5,135,130],[8,130,125],[7.5,125,120],[7,120,115],[6.5,115,110],[6,110,105],[5.5,105,100],[5,100,95],[4.5,95,90],[4,90,85],[3.5,85,80],[3,80,75],[2.5,75,70]],5:[[15,195,190],[14.5,190,185],[14,185,180],[13.5,180,175],[13,175,170],[12.5,170,165],[12,165,160],[11.5,160,155],[11,155,150],[10.5,150,145],[10,145,140],[9.5,140,135],[9,135,130],[8.5,130,125],[8,125,120],[7.5,120,115],[7,115,110],[6.5,110,105],[6,105,100],[5.5,100,95],[5,95,90],[4.5,90,85],[4,85,80],[3.5,80,75],[3,75,70],[2.5,70,65]],6:[[15,190,185],[14.5,185,180],[14,180,175],[13.5,175,170],[13,170,165],[12.5,165,160],[12,160,155],[11.5,155,150],[11,150,145],[10.5,145,140],[10,140,135],[9.5,135,130],[9,130,125],[8.5,125,120],[8,120,115],[7.5,115,110],[7,110,105],[6.5,105,100],[6,100,95],[5.5,95,90],[5,90,85],[4.5,85,80],[4,80,75],[3.5,75,70],[3,70,65],[2.5,65,60]],7:[[15,185,180],[14.5,180,175],[14,175,170],[13.5,170,165],[13,165,160],[12.5,160,155],[12,155,150],[11.5,150,145],[11,145,140],[10.5,140,135],[10,135,130],[9.5,130,125],[9,125,120],[8.5,120,115],[8,115,110],[7.5,110,105],[7,105,100],[6.5,100,95],[6,95,90],[5.5,90,85],[5,85,80],[4.5,80,75],[4,75,70],[3.5,70,65],[3,65,60],[2.5,60,55]],8:[[15,180,175],[14.5,175,170],[14,170,165],[13.5,165,160],[13,160,155],[12.5,155,150],[12,150,145],[11.5,145,140],[11,140,135],[10.5,135,130],[10,130,125],[9.5,125,120],[9,120,115],[8.5,115,110],[8,110,105],[7.5,105,100],[7,100,95],[6.5,95,90],[6,90,85],[5.5,85,80],[5,80,75],[4.5,75,70],[4,70,65],[3.5,65,60],[3,60,55],[2.5,55,50]]};
+const RUN={0:[[50,805,930],[49.5,824,960],[49,843,989],[48,862,1019],[47,881,1049],[46,900,1078],[45,919,1108],[44,938,1138],[43,957,1167],[42,976,1197],[41,995,1227],[40,1014,1256],[39,1033,1286],[38.5,1052,1315],[38,1071,1345],[37.5,1090,1375],[37,1109,1404],[36.5,1128,1434],[36,1147,1464],[35.5,1176,1493],[35,1185,1523]],1:[[50,815,955],[49.5,834,984],[49,853,1014],[48,872,1043],[47,891,1072],[46,910,1101],[45,929,1131],[44,948,1160],[43,967,1189],[42,986,1218],[41,1005,1248],[40,1024,1277],[39,1043,1306],[38.5,1062,1335],[38,1081,1365],[37.5,1100,1394],[37,1119,1423],[36.5,1138,1452],[36,1157,1482],[35.5,1176,1511],[35,1195,1540]],2:[[50,822,970],[49.5,843,1000],[49,864,1031],[48,885,1061],[47,906,1091],[46,928,1121],[45,949,1152],[44,970,1182],[43,991,1212],[42,1012,1242],[41,1033,1273],[40,1054,1303],[39,1075,1333],[38.5,1096,1363],[38,1117,1394],[37.5,1139,1424],[37,1160,1454],[36.5,1181,1484],[36,1202,1515],[35.5,1223,1545],[35,1244,1575]],3:[[50,836,972],[49.5,858,1003],[49,880,1034],[48,902,1065],[47,924,1096],[46,946,1127],[45,968,1157],[44,990,1188],[43,1012,1219],[42,1034,1250],[41,1056,1281],[40,1078,1312],[39,1100,1343],[38.5,1122,1374],[38,1144,1405],[37.5,1166,1436],[37,1188,1466],[36.5,1210,1497],[36,1232,1528],[35.5,1254,1559],[35,1276,1590]],4:[[50,845,1005],[49.5,869,1035],[49,893,1066],[48,917,1096],[47,941,1126],[46,965,1157],[45,989,1187],[44,1013,1217],[43,1037,1248],[42,1061,1278],[41,1085,1309],[40,1108,1339],[39,1132,1369],[38.5,1156,1400],[38,1180,1430],[37.5,1204,1460],[37,1228,1491],[36.5,1252,1521],[36,1276,1551],[35.5,1300,1582],[35,1324,1612]],5:[[50,870,1015],[49.5,894,1046],[49,918,1077],[48,942,1108],[47,965,1139],[46,989,1170],[45,1013,1201],[44,1037,1232],[43,1061,1263],[42,1085,1294],[41,1109,1325],[40,1132,1356],[39,1156,1387],[38.5,1180,1418],[38,1204,1449],[37.5,1228,1480],[37,1252,1511],[36.5,1275,1542],[36,1299,1573],[35.5,1323,1604],[35,1347,1635]],6:[[50,909,1030],[49.5,932,1063],[49,955,1096],[48,978,1128],[47,1001,1161],[46,1024,1194],[45,1047,1227],[44,1070,1259],[43,1093,1292],[42,1116,1325],[41,1140,1358],[40,1163,1390],[39,1186,1423],[38.5,1209,1456],[38,1232,1489],[37.5,1255,1521],[37,1278,1554],[36.5,1301,1587],[36,1324,1620],[35.5,1347,1652],[35,1370,1685]],7:[[50,928,1063],[49.5,952,1096],[49,977,1129],[48,1001,1162],[47,1026,1194],[46,1050,1227],[45,1074,1260],[44,1099,1293],[43,1123,1326],[42,1148,1359],[41,1172,1392],[40,1196,1424],[39,1221,1457],[38.5,1245,1490],[38,1270,1523],[37.5,1294,1556],[37,1318,1589],[36.5,1343,1621],[36,1367,1654],[35.5,1392,1687],[35,1416,1720]],8:[[50,1018,1100],[49.5,1039,1134],[49,1060,1168],[48,1081,1202],[47,1102,1236],[46,1124,1270],[45,1145,1304],[44,1166,1338],[43,1187,1372],[42,1208,1406],[41,1229,1440],[40,1250,1474],[39,1271,1508],[38.5,1292,1542],[38,1313,1576],[37.5,1335,1610],[37,1347,1644],[36.5,1356,1678],[36,1398,1712],[35.5,1419,1746],[35,1440,1780]]};
+const HAMR={0:[[50,87,68],[49.5,84,65],[49,81,61],[48,78,58],[47,75,55],[46,72,52],[45,70,49],[44,67,46],[43,65,44],[42,63,41],[41,60,39],[40,58,37],[39,56,35],[38.5,54,33],[38,52,31],[37.5,51,29],[37,49,28],[36.5,47,26],[36,46,24],[35.5,44,23],[35,42,21]],1:[[50,85,65],[49.5,82,62],[49,79,58],[48,76,55],[47,74,52],[46,71,50],[45,69,47],[44,66,44],[43,64,42],[42,62,40],[41,59,38],[40,57,36],[39,55,34],[38.5,53,32],[38,52,30],[37.5,50,28],[37,48,26],[36.5,46,25],[36,45,23],[35.5,43,22],[35,42,20]],2:[[50,84,63],[49.5,81,60],[49,78,57],[48,75,53],[47,72,51],[46,69,48],[45,66,45],[44,63,43],[43,61,40],[42,59,38],[41,56,36],[40,54,34],[39,52,32],[38.5,50,30],[38,48,28],[37.5,46,26],[37,44,25],[36.5,43,23],[36,41,22],[35.5,39,20],[35,38,19]],3:[[50,82,63],[49.5,79,60],[49,75,56],[48,72,53],[47,69,50],[46,66,47],[45,64,45],[44,61,42],[43,59,40],[42,56,37],[41,54,35],[40,52,33],[39,50,31],[38.5,48,29],[38,46,28],[37.5,44,26],[37,42,24],[36.5,40,23],[36,39,21],[35.5,37,20],[35,36,18]],4:[[50,81,59],[49.5,77,56],[49,73,53],[48,70,50],[47,67,47],[46,64,45],[45,61,42],[44,58,40],[43,56,38],[42,53,35],[41,51,33],[40,49,31],[39,47,30],[38.5,45,28],[38,43,26],[37.5,41,24],[37,39,23],[36.5,37,21],[36,36,20],[35.5,34,19],[35,32,17]],5:[[50,77,58],[49.5,73,55],[49,70,52],[48,67,49],[47,64,46],[46,61,44],[45,58,41],[44,56,39],[43,53,37],[42,51,34],[41,49,32],[40,47,30],[39,45,29],[38.5,43,27],[38,41,25],[37.5,39,23],[37,37,22],[36.5,36,20],[36,34,19],[35.5,32,18],[35,31,16]],6:[[50,71,57],[49.5,68,53],[49,65,50],[48,62,47],[47,60,44],[46,57,42],[45,55,39],[44,53,37],[43,50,35],[42,48,32],[41,46,30],[40,44,28],[39,42,26],[38.5,40,25],[38,39,23],[37.5,37,21],[37,35,20],[36.5,34,18],[36,32,17],[35.5,31,16],[35,30,14]],7:[[50,69,53],[49.5,66,50],[49,63,47],[48,60,44],[47,57,42],[46,55,39],[45,52,37],[44,50,34],[43,48,32],[42,45,30],[41,43,28],[40,41,26],[39,40,25],[38.5,38,23],[38,36,21],[37.5,34,20],[37,33,18],[36.5,31,17],[36,30,15],[35.5,28,14],[35,27,13]],8:[[50,65,50],[49.5,62,47],[49,59,44],[48,56,41],[47,54,38],[46,52,36],[45,49,34],[44,47,32],[43,45,29],[42,43,27],[41,41,26],[40,39,24],[39,38,22],[38.5,36,20],[38,34,19],[37.5,33,18],[37,31,17],[36.5,30,14],[36,28,13],[35.5,27,12],[35,26,11]]};
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function ageBracket(a){if(a<25)return 0;if(a<30)return 1;if(a<35)return 2;if(a<40)return 3;if(a<45)return 4;if(a<50)return 5;if(a<55)return 6;if(a<60)return 7;return 8;}
+function scoreWHtR(r){if(r<=0.49)return 20;if(r<=0.50)return 19;if(r<=0.51)return 18;if(r<=0.52)return 17;if(r<=0.53)return 16;if(r<=0.54)return 15;if(r<=0.55)return 12.5;if(r<=0.56)return 10;if(r<=0.57)return 7.5;if(r<=0.58)return 5;if(r<=0.59)return 2.5;return 0;}
+function scoreHigh(tbl,val,g){for(const[p,m,f]of tbl){if(val>=(g===0?m:f))return p;}return 0;}
+function scoreLow(tbl,val,g){for(const[p,m,f]of tbl){if(val<=(g===0?m:f))return p;}return 0;}
+function parseTime(s){const p=s.trim().split(':').map(Number);if(p.length===2&&!isNaN(p[0])&&!isNaN(p[1]))return p[0]*60+p[1];return NaN;}
+function fmtSecs(s){return Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0');}
+function getThresh(tbl,pts,g){const r=tbl.find(x=>x[0]===pts);return r?(g===0?r[1]:r[2]):null;}
+function ptColor(p,max){const r=p/max;return r>=0.9?'var(--green)':r>=0.7?'var(--amber)':'var(--red)';}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('page-'+t).classList.add('active');
+}
+
+// ── CALCULATOR UI ─────────────────────────────────────────────────────────────
+function setGender(g){
+  gender=g;
+  document.getElementById('tog-M').className='tog'+(g==='M'?' on-blue':'');
+  document.getElementById('tog-F').className='tog'+(g==='F'?' on-blue':'');
+}
+function setPuType(t){
+  puType=t;
+  document.getElementById('tog-std').className='tog'+(t==='std'?' on-purple':'');
+  document.getElementById('tog-hr').className='tog'+(t==='hr'?' on-purple':'');
+}
+function setCoreType(t){
+  coreType=t;
+  ['situp','clrc','plank'].forEach(v=>document.getElementById('tog-'+v).className='tog'+(t===v?' on-orange':''));
+  const inp=document.getElementById('core-val');
+  inp.type='text';
+  inp.placeholder=t==='plank'?'Time (m:ss e.g. 3:30)':'Reps completed';
+  inp.value='';
+}
+function setCardioType(t){
+  cardioType=t;
+  document.getElementById('tog-run').className='tog'+(t==='run'?' on-green':'');
+  document.getElementById('tog-hamr').className='tog'+(t==='hamr'?' on-green':'');
+  const inp=document.getElementById('cardio-val');
+  inp.type='text';
+  inp.placeholder=t==='run'?'Time (m:ss e.g. 15:29)':'Shuttles completed';
+  inp.value='';
+}
+function onAgeChange(){
+  const a=parseInt(document.getElementById('age').value);
+  document.getElementById('bracket-note').textContent=a&&a>=17?'→ '+AGE_LABELS[ageBracket(a)]:'';
+}
+function onWHtR(){
+  const w=parseFloat(document.getElementById('waist').value),h=parseFloat(document.getElementById('height').value);
+  const r2=Math.floor(w/h*100)/100;document.getElementById('ratio-note').textContent=(w>0&&h>0)?'Ratio: '+r2.toFixed(2)+' (floored)':'';
+}
+
+// ── CALCULATE ─────────────────────────────────────────────────────────────────
+function calculate(){
+  const age=parseInt(document.getElementById('age').value);
+  if(!age||age<17){alert('Enter a valid age first.');return;}
+  const b=ageBracket(age),g=gender==='M'?0:1;
+
+  const w=parseFloat(document.getElementById('waist').value),h=parseFloat(document.getElementById('height').value);
+  const ratio=(w>0&&h>0)?Math.floor(w/h*100)/100:null;
+  const wPts=ratio!==null?scoreWHtR(ratio):0;
+
+  const puTbl=puType==='std'?PUSHUP[b]:HRPU[b];
+  const puReps=parseInt(document.getElementById('pu-reps').value);
+  const puPts=!isNaN(puReps)?scoreHigh(puTbl,puReps,g):0;
+
+  let corePts=0;
+  const cv=document.getElementById('core-val').value;
+  if(coreType==='situp'){const v=parseInt(cv);if(!isNaN(v))corePts=scoreHigh(SITUP[b],v,g);}
+  else if(coreType==='clrc'){const v=parseInt(cv);if(!isNaN(v))corePts=scoreHigh(CLRC[b],v,g);}
+  else{const v=parseTime(cv);if(!isNaN(v))corePts=scoreHigh(PLANK[b],v,g);}
+
+  let cardioPts=0;
+  const cardv=document.getElementById('cardio-val').value;
+  if(cardioType==='run'){const v=parseTime(cardv);if(!isNaN(v))cardioPts=scoreLow(RUN[b],v,g);}
+  else{const v=parseInt(cardv);if(!isNaN(v))cardioPts=scoreHigh(HAMR[b],v,g);}
+
+  const total=wPts+puPts+corePts+cardioPts;
+  const tc=total>=90?'var(--green)':total>=75?'var(--amber)':'var(--red)';
+  const hero=document.getElementById('score-hero');
+  hero.style.borderColor=tc.replace('var(','').replace(')','');
+  hero.style.boxShadow='';
+  document.getElementById('results').style.display='block';
+  document.getElementById('score-num').textContent=total.toFixed(1);
+  document.getElementById('score-num').style.color=tc;
+  const status=total>=90?'✓ EXCELLENT · 90% GOAL MET':total>=75?'SATISFACTORY':'NEEDS IMPROVEMENT';
+  document.getElementById('score-status').textContent=status;
+  document.getElementById('score-status').style.color=tc;
+
+  function setComp(id,pts,max,name,sub){
+    const c=ptColor(pts,max);
+    document.getElementById('cn-'+id).textContent=name;
+    document.getElementById('cp-'+id).textContent=pts.toFixed(1);
+    document.getElementById('cp-'+id).style.color=c;
+    document.getElementById('cf-'+id).style.width=Math.min(pts/max*100,100)+'%';
+    document.getElementById('cf-'+id).style.background=c;
+  }
+  setComp('body',wPts,20,'BODY COMP',ratio?ratio.toFixed(3):'—');
+  setComp('pu',puPts,15,puType==='std'?'PUSH-UP':'HR PUSH-UP','');
+  setComp('core',corePts,15,coreType==='situp'?'SIT-UP':coreType==='clrc'?'CLRC':'PLANK','');
+  setComp('cardio',cardioPts,50,cardioType==='run'?'2-MILE RUN':'HAMR','');
+
+  // targets
+  document.getElementById('tgt-header').textContent='90% TARGETS · '+AGE_LABELS[b]+' · '+(gender==='M'?'MALE':'FEMALE');
+  const puTbl2=puType==='std'?PUSHUP[b]:HRPU[b];
+  const puTgt=getThresh(puTbl2,13.5,g);
+  document.getElementById('tgt-pu-name').textContent=puType==='std'?'PUSH-UP':'HR PUSH-UP';
+  document.getElementById('tgt-pu-val').textContent=puTgt!==null?'≥ '+puTgt+' reps':'—';
+  const coreTbl=coreType==='situp'?SITUP[b]:coreType==='clrc'?CLRC[b]:PLANK[b];
+  const coreTgt=getThresh(coreTbl,13.5,g);
+  document.getElementById('tgt-core-name').textContent=coreType==='situp'?'SIT-UP':coreType==='clrc'?'CLRC':'PLANK';
+  document.getElementById('tgt-core-val').textContent=coreTgt!==null?(coreType==='plank'?'≥ '+fmtSecs(coreTgt):'≥ '+coreTgt+' reps'):'—';
+  const cardioTbl=cardioType==='run'?RUN[b]:HAMR[b];
+  const cardioTgt=getThresh(cardioTbl,45,g);
+  document.getElementById('tgt-cardio-name').textContent=cardioType==='run'?'2-MILE RUN':'HAMR';
+  document.getElementById('tgt-cardio-val').textContent=cardioTgt!==null?(cardioType==='run'?'≤ '+fmtSecs(cardioTgt):'≥ '+cardioTgt+' shuttles'):'—';
+
+  setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────────────────
+const chartState={};
+function toggleChart(id){
+  const body=document.getElementById('body-'+id);
+  const arr=document.getElementById('arr-'+id);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open');
+  arr.classList.toggle('open');
+  if(!isOpen&&!chartState[id]){
+    buildChart(id);
+    chartState[id]=true;
+  }
+}
+
+// bracket filter state
+const bfState={};
+function setBracket(chartId,b){
+  bfState[chartId]=b;
+  document.querySelectorAll('#bf-'+chartId+' .bf-btn').forEach(el=>{
+    el.classList.toggle('active',parseInt(el.dataset.b)===b);
+  });
+  renderChartTable(chartId,b);
+}
+
+function buildBracketFilter(chartId){
+  const el=document.getElementById('bf-'+chartId);
+  if(!el)return;
+  bfState[chartId]=0;
+  el.innerHTML=AGE_LABELS.map((l,i)=>`<button class="bf-btn${i===0?' active':''}" data-b="${i}" onclick="setBracket('${chartId}',${i})">${l}</button>`).join('');
+}
+
+function buildChart(id){
+  if(['pu','hrpu','su','clrc','plank','run','hamr'].includes(id)){
+    buildBracketFilter(id==='su'?'su':id);
+    renderChartTable(id,0);
+  }
+}
+
+function renderChartTable(id,b){
+  const tbl=document.getElementById('tbl-'+id);
+  if(!tbl)return;
+  let data,isTime=false,lowerBetter=false;
+  if(id==='pu')data=PUSHUP[b];
+  else if(id==='hrpu')data=HRPU[b];
+  else if(id==='su')data=SITUP[b];
+  else if(id==='clrc')data=CLRC[b];
+  else if(id==='plank'){data=PLANK[b];isTime=true;}
+  else if(id==='run'){data=RUN[b];isTime=true;lowerBetter=true;}
+  else if(id==='hamr')data=HAMR[b];
+
+  const rows=data.map(([pts,m,f])=>{
+    const mVal=isTime?fmtSecs(m):m;
+    const fVal=isTime?fmtSecs(f):f;
+    const pct=pts/(id==='run'||id==='hamr'?50:15);
+    const cls=pct>=0.9?'pts-high':pct>=0.6?'pts-mid':'pts-low';
+    return `<tr class="${cls}"><td class="sticky-left">${pts}</td><td>${mVal}</td><td>${fVal}</td></tr>`;
+  }).join('');
+
+  tbl.innerHTML=`
+    <thead>
+      <tr><th class="sticky-left">PTS</th><th>♂ Male</th><th>♀ Female</th></tr>
+    </thead>
+    <tbody>${rows}</tbody>`;
+}
+
+// ── PWA INSTALL ───────────────────────────────────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  setTimeout(()=>document.getElementById('install-banner').classList.add('show'),2000);
+});
+document.getElementById('install-btn').addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ── SERVICE WORKER ────────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
