@@ -231,6 +231,41 @@ input:focus{border-color:var(--cyan);}
 .install-btn{background:rgba(255,255,255,.25);border:none;border-radius:8px;padding:8px 14px;color:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
 .install-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:20px;cursor:pointer;padding:4px;flex-shrink:0;}
 
+
+/* ── INSTALL HINT (iPhone, red) ── */
+.install-red{display:none;margin:12px 16px 0;max-width:520px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);border-radius:12px;padding:12px 14px;color:#fca5a5;font-size:13px;line-height:1.45;}
+.install-red.show{display:block;}
+@media(min-width:552px){.install-red{margin-left:auto;margin-right:auto;}}
+.install-red b{color:#fecaca;}
+.install-red ol{margin:6px 0 6px 20px;}
+.install-red li{margin:2px 0;}
+.install-red .ir-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.install-red .ir-x{background:none;border:none;color:#fca5a5;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;}
+
+/* ── INFO PAGE ── */
+.info-h{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.info-p{font-size:14px;color:var(--text2);line-height:1.5;}
+.info-p + .info-p{margin-top:8px;}
+.info-ol{margin:6px 0 0 20px;font-size:14px;color:var(--text2);line-height:1.5;}
+.info-ol li{margin:4px 0;}
+.info-ol b,.info-p b{color:var(--text);}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.kv:last-child{border-bottom:none;}
+.kv span:first-child{color:var(--text3);}
+.kv span:last-child{text-align:right;color:var(--text2);}
+.tab-svg{display:block;margin:1px auto 3px;width:18px;height:18px;}
+
+/* ── TIPS SHEET ── */
+#tip-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center;}
+#tip-overlay.show{display:flex;}
+.tip-sheet{background:var(--bg2);border:1px solid var(--border2);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:85%;overflow-y:auto;padding:18px 18px calc(var(--safe-bottom) + 18px);}
+.tip-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;}
+.tip-sheet ul{margin:0 0 0 18px;font-size:14px;color:var(--text2);line-height:1.5;}
+.tip-sheet li{margin:5px 0;}
+.tip-sheet li b{color:var(--text);}
+.tip-off{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--text2);}
+.tip-off input{width:18px;height:18px;margin:0;}
+
 @media(max-width:360px){
   .score-hero-num{font-size:72px;}
   .comp-pts{font-size:32px;}
@@ -259,6 +294,20 @@ input:focus{border-color:var(--cyan);}
   <div class="tab" id="tab-raven" onclick="switchTab('raven')">
     <span class="tab-icon">🛡️</span>Raven
   </div>
+  <div class="tab" id="tab-info" onclick="switchTab('info')">
+    <span class="tab-icon"><svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="17"/><circle cx="12" cy="7.5" r="0.6" fill="currentColor"/></svg></span>Info
+  </div>
+</div>
+
+<!-- iPhone install hint (red). Hidden once opened from the Home Screen. -->
+<div class="install-red" id="install-red">
+  <div class="ir-head"><b>To use PFRA Calc as an app on iPhone, add it to your Home Screen:</b><button class="ir-x" aria-label="Hide" onclick="hideInstallRed()">&#215;</button></div>
+  <ol>
+    <li>Open this page in <b>Safari</b>.</li>
+    <li>Tap the <b>Share</b> button (the square with an arrow). On newer iPhones it's inside the <b>&#8226;&#8226;&#8226;</b> menu.</li>
+    <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+    <li>Close Safari and open PFRA from the new icon. It then works offline.</li>
+  </ol>
 </div>
 
 <!-- CALCULATOR PAGE -->
@@ -641,6 +690,79 @@ input:focus{border-color:var(--cyan);}
 </div><!-- /calc-wrap -->
 </div><!-- /page-raven -->
 
+
+<!-- INFO PAGE -->
+<div class="page" id="page-info">
+<div class="calc-wrap">
+
+  <div class="section-header"><span class="section-header-label" style="color:var(--cyan)">How to use PFRA Calc</span></div>
+
+  <div class="card">
+    <div class="info-h" style="color:var(--cyan)">Calculator tab</div>
+    <ol class="info-ol">
+      <li><b>Profile.</b> Enter your age and pick Male or Female. Your age bracket shows under the age box.</li>
+      <li><b>Body composition.</b> Enter waist and height in inches. The waist-to-height ratio is shown, rounded down to 2 places, and scored out of 20.</li>
+      <li><b>Push-up.</b> Pick Standard or Hand Release and enter your reps (15 pts).</li>
+      <li><b>Core.</b> Pick Sit-Up, CLRC (cross-leg reverse crunch) or Plank. Enter reps, or plank time as m:ss (15 pts).</li>
+      <li><b>Cardio.</b> Pick 2-Mile Run (time as m:ss, like 15:29) or 20m HAMR (shuttles) (50 pts).</li>
+      <li>Tap <b>Calculate Score</b>. You get the composite out of 100 and points for each part. The total is green at 90 or more, amber at 75 to 89.9, red under 75.</li>
+      <li>Under the score, <b>90% Targets</b> shows the reps or time you need in your age bracket to earn 90% of each part's points.</li>
+    </ol>
+    <p class="info-p" style="margin-top:8px">Leave a part blank to see your score without it (it counts as 0).</p>
+  </div>
+
+  <div class="card">
+    <div class="info-h" style="color:var(--purple)">Charts tab</div>
+    <ol class="info-ol">
+      <li>Tap any event to open its scoring chart. Tap again to close it.</li>
+      <li>Use the age buttons across the top of a chart to switch brackets.</li>
+      <li>Rows show the points and the male and female result needed for them. Brightest rows are 90% or more of the event's points.</li>
+      <li>The 2.0 km Walk chart lists the maximum time allowed by age for the walk alternative.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="info-h" style="color:var(--green)">Raven tab</div>
+    <ol class="info-ol">
+      <li>Enter your results for all 5 events: pull-ups, trap-bar deadlift (load and valid reps), hand-release push-ups, Gruseter time and 2-mile run time.</li>
+      <li>Tap <b>Check Results</b>. Each event shows GO or NO-GO against the standard on its card, and the overall outcome appears below.</li>
+      <li>All 5 events must be GO to pass. Results update as you edit after the first check. <b>Clear</b> empties the form.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="info-install">
+    <div class="info-h" style="color:var(--amber)">Install on your phone</div>
+    <p class="info-p"><b>iPhone:</b> open this page in Safari, tap Share (on newer iPhones it's inside the &#8226;&#8226;&#8226; menu), then <b>Add to Home Screen</b>, then <b>Add</b>. Open PFRA from the new icon. After that it works offline.</p>
+    <p class="info-p"><b>Android:</b> install the PFRA Calculator app (APK) from the PFRA-Calc-android page.</p>
+  </div>
+
+  <div class="card">
+    <div class="info-h">Tips</div>
+    <p class="info-p">Each tab shows a short tip the first time you open it.</p>
+    <button class="rv-clear" onclick="replayTips()">Show tips again</button>
+  </div>
+
+  <div class="card">
+    <div class="info-h">About</div>
+    <div class="kv"><span>Version</span><span id="app-version"></span></div>
+    <div class="kv"><span>Scoring</span><span>PFRA charts effective 1 Mar 26</span></div>
+    <div class="kv"><span>Your data</span><span>Nothing is saved or sent. Scores stay on this screen.</span></div>
+    <p class="info-p" style="margin-top:8px;font-size:12px">Unofficial calculator. Check your official score with your Fitness Assessment Cell.</p>
+  </div>
+
+</div><!-- /calc-wrap -->
+</div><!-- /page-info -->
+
+<!-- First-visit tips -->
+<div id="tip-overlay" onclick="if(event.target===this)closeTip()">
+  <div class="tip-sheet" role="dialog" aria-modal="true" aria-labelledby="tip-title">
+    <div class="tip-title" id="tip-title"></div>
+    <ul id="tip-body"></ul>
+    <label class="tip-off"><input type="checkbox" id="tip-off"/> Don't show tips again</label>
+    <button class="calc-btn" style="margin-top:12px" onclick="closeTip()">Got it</button>
+  </div>
+</div>
+
 <!-- Install Banner -->
 <div id="install-banner">
   <div>
@@ -681,6 +803,7 @@ function switchTab(t){
   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
   document.getElementById('tab-'+t).classList.add('active');
   document.getElementById('page-'+t).classList.add('active');
+  maybeShowTip(t);
 }
 
 // ── CALCULATOR UI ─────────────────────────────────────────────────────────────
@@ -964,6 +1087,75 @@ document.getElementById('install-btn').addEventListener('click',async()=>{
   deferredPrompt=null;
   document.getElementById('install-banner').classList.remove('show');
 });
+
+// ── VERSION ───────────────────────────────────────────────────────────────────
+const APP_VERSION='1.1';
+document.getElementById('app-version').textContent=APP_VERSION;
+
+// ── PLATFORM ──────────────────────────────────────────────────────────────────
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_STANDALONE=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+const IS_ANDROID_APP=location.protocol==='file:'||/; wv\)/.test(navigator.userAgent);
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+
+// Red Home Screen hint: iPhone/iPad in Safari only, never once installed.
+function hideInstallRed(){document.getElementById('install-red').classList.remove('show');}
+if(IS_IOS&&!IS_STANDALONE)document.getElementById('install-red').classList.add('show');
+if(IS_ANDROID_APP||IS_STANDALONE)document.getElementById('info-install').style.display='none';
+
+// ── FIRST-VISIT TIPS ──────────────────────────────────────────────────────────
+const TIPS={
+  calc:{title:'Calculator',items:[
+    'Enter your <b>age</b> and pick <b>Male</b> or <b>Female</b>. Scores use your age bracket.',
+    'Enter <b>waist and height</b> in inches for the body composition score (20 pts).',
+    'Tap the buttons on each event to switch: <b>Standard or Hand Release</b> push-ups, <b>Sit-Up, CLRC or Plank</b>, <b>2-Mile Run or HAMR</b>.',
+    'Times go in as <b>m:ss</b>, like 15:29.',
+    'Tap <b>Calculate Score</b> to see your total, points for each part, and the <b>90% targets</b> for your bracket.',
+    'Full how-to guide is on the <b>Info</b> tab.'
+  ]},
+  charts:{title:'Charts',items:[
+    'Tap any event to open its <b>scoring chart</b>.',
+    'Use the <b>age buttons</b> at the top of a chart to switch brackets.',
+    'Each row shows the points and the <b>male and female</b> result needed for them. Brightest rows are 90% or more.',
+    'The <b>2.0 km Walk</b> chart shows the maximum time by age.'
+  ]},
+  raven:{title:'Raven',items:[
+    'Enter results for all <b>5 events</b>. Each card shows the standard you need.',
+    'Tap <b>Check Results</b> to get GO or NO-GO on each event and the overall outcome.',
+    'All 5 must be <b>GO</b> to pass. Results update as you edit. <b>Clear</b> empties the form.'
+  ]},
+  info:{title:'Info',items:[
+    'Step-by-step <b>how-to guide</b> for every tab.',
+    '<b>Show tips again</b> brings back these tips.',
+    'Your app <b>version</b> is at the bottom.'
+  ]}
+};
+let tipOpenFor=null,tipsForced=false;
+function maybeShowTip(t){
+  if(!TIPS[t]||lsGet('pfra-tips-off')==='1'||lsGet('pfra-tip-'+t)==='1')return;
+  // In iPhone Safari the install hint comes first; tips show once installed.
+  if(IS_IOS&&!IS_STANDALONE&&!tipsForced)return;
+  tipOpenFor=t;
+  document.getElementById('tip-title').textContent=TIPS[t].title;
+  document.getElementById('tip-body').innerHTML=TIPS[t].items.map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('tip-off').checked=false;
+  document.getElementById('tip-overlay').classList.add('show');
+}
+function closeTip(){
+  if(tipOpenFor)lsSet('pfra-tip-'+tipOpenFor,'1');
+  if(document.getElementById('tip-off').checked)lsSet('pfra-tips-off','1');
+  tipOpenFor=null;
+  document.getElementById('tip-overlay').classList.remove('show');
+}
+function replayTips(){
+  lsDel('pfra-tips-off');
+  Object.keys(TIPS).forEach(k=>lsDel('pfra-tip-'+k));
+  tipsForced=true; // user asked, so show them even in iPhone Safari
+  maybeShowTip('info');
+}
+maybeShowTip('calc');
 
 // ── SERVICE WORKER ────────────────────────────────────────────────────────────
 if('serviceWorker' in navigator){
