@@ -1,4 +1,4 @@
-const CACHE = 'pfra-v6';
+const CACHE = 'pfra-v7';
 const ASSETS = ['./index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
