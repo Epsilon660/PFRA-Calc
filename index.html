@@ -258,6 +258,10 @@ input:focus{border-color:var(--cyan);}
 .tab-svg{display:block;margin:1px auto 3px;width:18px;height:18px;}
 
 /* ── TIPS SHEET ── */
+#wn-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:flex-end;justify-content:center;}
+#wn-overlay.show{display:flex;}
+.wn-ver{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--text);margin:12px 0 2px;}
+.wn-ver:first-of-type{margin-top:4px;}
 #tip-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center;}
 #tip-overlay.show{display:flex;}
 .tip-sheet{background:var(--bg2);border:1px solid var(--border2);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:85%;overflow-y:auto;padding:18px 18px calc(var(--safe-bottom) + 18px);}
@@ -739,6 +743,12 @@ input:focus{border-color:var(--cyan);}
   </div>
 
   <div class="card">
+    <div class="info-h">What's new</div>
+    <p class="info-p">See every update to the app.</p>
+    <button class="rv-clear" onclick="showWhatsNew(null)">Show update history</button>
+  </div>
+
+  <div class="card">
     <div class="info-h">Tips</div>
     <p class="info-p">Each tab shows a short tip the first time you open it.</p>
     <button class="rv-clear" onclick="replayTips()">Show tips again</button>
@@ -754,6 +764,15 @@ input:focus{border-color:var(--cyan);}
 
 </div><!-- /calc-wrap -->
 </div><!-- /page-info -->
+
+<!-- What's new after an update -->
+<div id="wn-overlay" onclick="if(event.target===this)closeWhatsNew()">
+  <div class="tip-sheet" role="dialog" aria-modal="true" aria-labelledby="wn-title">
+    <div class="tip-title" id="wn-title">What's new</div>
+    <div id="wn-body"></div>
+    <button class="calc-btn" style="margin-top:14px" onclick="closeWhatsNew()">Got it</button>
+  </div>
+</div>
 
 <!-- First-visit tips -->
 <div id="tip-overlay" onclick="if(event.target===this)closeTip()">
@@ -1091,7 +1110,7 @@ document.getElementById('install-btn').addEventListener('click',async()=>{
 });
 
 // ── VERSION ───────────────────────────────────────────────────────────────────
-const APP_VERSION='1.3.2';
+const APP_VERSION='1.4';
 document.getElementById('app-version').textContent=APP_VERSION;
 
 // ── PLATFORM ──────────────────────────────────────────────────────────────────
@@ -1158,6 +1177,35 @@ function replayTips(){
   maybeShowTip('info');
 }
 maybeShowTip('calc');
+
+// ── WHAT'S NEW ────────────────────────────────────────────────────────────────
+// Newest first. Add an entry every release; APP_VERSION must match the top one.
+const CHANGELOG=[
+  {v:'1.4',items:['This "What\'s new" screen. After an update it lists everything that changed since you last opened the app.','Info tab has the full update history.']},
+  {v:'1.3.2',items:['Android: the app icon follows your phone\'s themed icons.']},
+  {v:'1.3.1',items:['Updates now show the first time you open the app with signal.']},
+  {v:'1.3',items:['The app always stays dark, even when your phone is set to light mode.']},
+  {v:'1.2',items:['Waist-to-height ratio always rounds down correctly (for example 37.8 / 70 = 0.54).']},
+  {v:'1.1',items:['Info tab with a how-to guide for every tab.','Tips the first time you open each tab.','iPhone: steps to add the app to your Home Screen.']}
+];
+function verCmp(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;}
+function showWhatsNew(since){
+  const list=CHANGELOG.filter(e=>since===null||verCmp(e.v,since)>0);
+  if(!list.length)return;
+  document.getElementById('wn-title').textContent=since===null?'Update history':(list.length>1?"What's new since "+since:"What's new in "+list[0].v);
+  document.getElementById('wn-body').innerHTML=list.map(e=>'<div class="wn-ver">VERSION '+e.v+'</div><ul>'+e.items.map(i=>'<li>'+i.replace(/</g,'&lt;')+'</li>').join('')+'</ul>').join('');
+  document.getElementById('wn-overlay').classList.add('show');
+}
+function closeWhatsNew(){document.getElementById('wn-overlay').classList.remove('show');}
+(function(){
+  const last=lsGet('pfra-last-version');
+  // Anyone with saved tips had the app before; versions before 1.4 did not record which one.
+  let usedBefore=false;try{usedBefore=Object.keys(localStorage).some(k=>k.startsWith('pfra-tip'));}catch(e){}
+  if(last&&verCmp(APP_VERSION,last)>0)showWhatsNew(last);
+  else if(!last&&usedBefore)showWhatsNew('1.3.2');
+  lsSet('pfra-last-version',APP_VERSION);
+})();
+
 
 // ── SERVICE WORKER ────────────────────────────────────────────────────────────
 if('serviceWorker' in navigator){
