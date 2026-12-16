@@ -6,27 +6,28 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="PFRA"/>
-<meta name="theme-color" content="#0a0f1e"/>
+<meta name="theme-color" content="#1d4ed8"/>
 <link rel="manifest" href="manifest.json"/>
 <title>PFRA Calculator</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
 <style>
 :root {
-  --bg: #080c18;
-  --bg2: #0d1425;
-  --bg3: #111827;
-  --border: #1a2540;
-  --border2: #243050;
-  --text: #e8edf5;
-  --text2: #8896b3;
-  --text3: #4a5878;
-  --blue: #3b82f6;
-  --cyan: #06b6d4;
-  --green: #10b981;
-  --amber: #f59e0b;
-  --red: #ef4444;
-  --purple: #8b5cf6;
-  --orange: #f97316;
+  /* Blue and white theme */
+  --bg: #eaf1fc;
+  --bg2: #ffffff;
+  --bg3: #f4f8ff;
+  --border: #d3e0f5;
+  --border2: #b7cbeb;
+  --text: #0b2545;
+  --text2: #3d5a80;
+  --text3: #6b80a3;
+  --blue: #1d4ed8;
+  --cyan: #2563eb;
+  --green: #059669;
+  --amber: #d97706;
+  --red: #dc2626;
+  --purple: #1e40af;
+  --orange: #2563eb;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }
@@ -36,16 +37,16 @@ body{font-family:'Barlow',sans-serif;color:var(--text);display:flex;flex-directi
 
 /* ── TOP BAR ── */
 .topbar{
-  background:var(--bg);
-  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,#1e3a8a,var(--blue));
+  border-bottom:1px solid var(--blue);
   padding:calc(var(--safe-top) + 12px) 16px 12px;
   display:flex;align-items:center;justify-content:space-between;
   flex-shrink:0;
   position:relative;z-index:10;
 }
-.topbar-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:3px;color:var(--text);text-transform:uppercase;}
-.topbar-sub{font-size:10px;letter-spacing:2px;color:var(--text3);margin-top:1px;}
-.topbar-badge{background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:6px;padding:4px 8px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;}
+.topbar-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:3px;color:#fff;text-transform:uppercase;}
+.topbar-sub{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.8);margin-top:1px;}
+.topbar-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:4px 8px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;}
 
 /* ── TAB NAV ── */
 .tabnav{
@@ -95,9 +96,9 @@ input:focus{border-color:var(--cyan);}
 }
 .tog:active{transform:scale(0.97);}
 .tog.on-blue{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(59,130,246,.3);}
-.tog.on-purple{background:linear-gradient(135deg,#7c3aed,var(--purple));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(139,92,246,.3);}
-.tog.on-orange{background:linear-gradient(135deg,#ea580c,var(--orange));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(249,115,22,.3);}
-.tog.on-green{background:linear-gradient(135deg,#059669,var(--green));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(16,185,129,.3);}
+.tog.on-purple{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(139,92,246,.3);}
+.tog.on-orange{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(249,115,22,.3);}
+.tog.on-green{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(16,185,129,.3);}
 
 .calc-btn{
   width:100%;margin-top:20px;padding:17px;border:none;border-radius:12px;
@@ -164,18 +165,18 @@ input:focus{border-color:var(--cyan);}
 .chart-table td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--border);color:var(--text);white-space:nowrap;}
 .chart-table td.sticky-left{position:sticky;left:0;background:var(--bg2);font-weight:700;color:var(--cyan);z-index:1;border-right:1px solid var(--border);}
 .chart-table tr:last-child td{border-bottom:none;}
-.chart-table tr:hover td{background:rgba(255,255,255,.02);}
+.chart-table tr:hover td{background:rgba(29,78,216,.04);}
 .chart-table .age-header{background:var(--bg);text-align:center;padding:6px;font-size:10px;letter-spacing:2px;color:var(--text2);border-bottom:1px solid var(--border);}
 /* Color rows by score range */
-.pts-high td{color:#e8edf5;}
-.pts-mid td{color:#94a3b8;}
-.pts-low td{color:#64748b;}
+.pts-high td{color:#0b2545;font-weight:600;}
+.pts-mid td{color:#3d5a80;}
+.pts-low td{color:#8093b3;}
 
 /* Bracket filter */
 .bracket-filter{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
 .bracket-filter::-webkit-scrollbar{display:none;}
 .bf-btn{flex-shrink:0;padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--bg);color:var(--text3);font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;white-space:nowrap;transition:all .15s;}
-.bf-btn.active{background:var(--cyan);color:#000;border-color:var(--cyan);}
+.bf-btn.active{background:var(--cyan);color:#fff;border-color:var(--cyan);}
 
 /* WHtR special */
 .whtr-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin:0;}
@@ -233,14 +234,14 @@ input:focus{border-color:var(--cyan);}
 
 
 /* ── INSTALL HINT (iPhone, red) ── */
-.install-red{display:none;margin:12px 16px 0;max-width:520px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);border-radius:12px;padding:12px 14px;color:#fca5a5;font-size:13px;line-height:1.45;}
+.install-red{display:none;margin:12px 16px 0;max-width:520px;background:#fef2f2;border:1px solid #ef4444;border-radius:12px;padding:12px 14px;color:#b91c1c;font-size:13px;line-height:1.45;}
 .install-red.show{display:block;}
 @media(min-width:552px){.install-red{margin-left:auto;margin-right:auto;}}
-.install-red b{color:#fecaca;}
+.install-red b{color:#991b1b;}
 .install-red ol{margin:6px 0 6px 20px;}
 .install-red li{margin:2px 0;}
 .install-red .ir-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-.install-red .ir-x{background:none;border:none;color:#fca5a5;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;}
+.install-red .ir-x{background:none;border:none;color:#b91c1c;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;}
 
 /* ── INFO PAGE ── */
 .info-h{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
@@ -256,7 +257,7 @@ input:focus{border-color:var(--cyan);}
 .tab-svg{display:block;margin:1px auto 3px;width:18px;height:18px;}
 
 /* ── TIPS SHEET ── */
-#tip-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center;}
+#tip-overlay{display:none;position:fixed;inset:0;background:rgba(11,37,69,.45);z-index:200;align-items:flex-end;justify-content:center;}
 #tip-overlay.show{display:flex;}
 .tip-sheet{background:var(--bg2);border:1px solid var(--border2);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:85%;overflow-y:auto;padding:18px 18px calc(var(--safe-bottom) + 18px);}
 .tip-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px;}
@@ -333,7 +334,7 @@ input:focus{border-color:var(--cyan);}
 
   <!-- Body Comp -->
   <div class="section-header">
-    <span class="section-header-label" style="color:#38bdf8">Body Composition</span>
+    <span class="section-header-label" style="color:var(--blue)">Body Composition</span>
     <span class="section-header-pts">20 pts</span>
   </div>
   <div class="grid2">
@@ -840,7 +841,7 @@ function onAgeChange(){
 }
 function onWHtR(){
   const w=parseFloat(document.getElementById('waist').value),h=parseFloat(document.getElementById('height').value);
-  const r2=Math.floor(w/h*100)/100;document.getElementById('ratio-note').textContent=(w>0&&h>0)?'Ratio: '+r2.toFixed(2)+' (floored)':'';
+  const r2=Math.floor(w/h*100+1e-9)/100;document.getElementById('ratio-note').textContent=(w>0&&h>0)?'Ratio: '+r2.toFixed(2)+' (floored)':'';
 }
 
 // ── CALCULATE ─────────────────────────────────────────────────────────────────
@@ -850,7 +851,7 @@ function calculate(){
   const b=ageBracket(age),g=gender==='M'?0:1;
 
   const w=parseFloat(document.getElementById('waist').value),h=parseFloat(document.getElementById('height').value);
-  const ratio=(w>0&&h>0)?Math.floor(w/h*100)/100:null;
+  const ratio=(w>0&&h>0)?Math.floor(w/h*100+1e-9)/100:null;
   const wPts=ratio!==null?scoreWHtR(ratio):0;
 
   const puTbl=puType==='std'?PUSHUP[b]:HRPU[b];
@@ -1089,7 +1090,7 @@ document.getElementById('install-btn').addEventListener('click',async()=>{
 });
 
 // ── VERSION ───────────────────────────────────────────────────────────────────
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 document.getElementById('app-version').textContent=APP_VERSION;
 
 // ── PLATFORM ──────────────────────────────────────────────────────────────────
